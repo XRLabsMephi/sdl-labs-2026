@@ -1,20 +1,56 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(SoftwareGraphicsLabs LANGUAGES CXX)
+project(wolf_lab01 LANGUAGES CXX)
 
-add_executable(graphics_lab
-    src/main.cpp
+add_executable(wolf_lab01
+    src/wolf/main.cpp
+    src/wolf/app/Application.cpp
+    src/wolf/world/Map.cpp
+    src/wolf/input/PlayerController.cpp
+    src/wolf/render/FrameBuffer.cpp
+    src/wolf/render/SdlPresenter.cpp
+    src/wolf/raycast/Raycaster.cpp
 )
 
-target_compile_features(graphics_lab PRIVATE cxx_std_20)
+target_compile_features(wolf_lab01 PRIVATE cxx_std_20)
 
-target_compile_options(graphics_lab PRIVATE
+target_compile_options(wolf_lab01 PRIVATE
     -Wall
     -Wextra
     -Wpedantic
 )
 
-set_target_properties(graphics_lab PROPERTIES
+set_target_properties(wolf_lab01 PROPERTIES
     CXX_EXTENSIONS OFF
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+
+include(FetchContent)
+
+FetchContent_Declare(
+        SDL3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG        release-3.2.0
+        GIT_SHALLOW    TRUE
+)
+
+FetchContent_MakeAvailable(SDL3)
+
+target_link_libraries(wolf_lab01 PRIVATE SDL3::SDL3)
+
+add_custom_command(TARGET wolf_lab01 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        $<TARGET_FILE:SDL3::SDL3>
+        $<TARGET_FILE_DIR:wolf_lab01>
+)
+
+target_include_directories(wolf_lab01 PRIVATE
+        include
+        include/wolf
+)
+
+add_custom_command(TARGET wolf_lab01 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:wolf_lab01>/assets"
 )
