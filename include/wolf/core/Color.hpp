@@ -5,21 +5,30 @@
 
 namespace wolf
 {
-using Color = std::uint32_t;
+using Pixel = std::uint32_t;
 
-constexpr Color makeColor(std::uint8_t r, std::uint8_t g, std::uint8_t b, std::uint8_t a = 255)
+constexpr Pixel rgba(std::uint8_t r, std::uint8_t g, std::uint8_t b, std::uint8_t a = 255)
 {
-    return (static_cast<Color>(a) << 24) | (static_cast<Color>(r) << 16) | (static_cast<Color>(g) << 8) | static_cast<Color>(b);
+    return (static_cast<Pixel>(a) << 24) | (static_cast<Pixel>(r) << 16) | (static_cast<Pixel>(g) << 8) | static_cast<Pixel>(b);
 }
 
-inline Color shadeColor(Color color, double factor)
+constexpr std::uint8_t red(Pixel color)
 {
-    factor = std::clamp(factor, 0.0, 1.0);
+    return static_cast<std::uint8_t>((color >> 16) & 0xff);
+}
 
-    const auto r = static_cast<std::uint8_t>(((color >> 16) & 0xFF) * factor);
-    const auto g = static_cast<std::uint8_t>(((color >> 8) & 0xFF) * factor);
-    const auto b = static_cast<std::uint8_t>((color & 0xFF) * factor);
+constexpr std::uint8_t green(Pixel color)
+{
+    return static_cast<std::uint8_t>((color >> 8) & 0xff);
+}
 
-    return makeColor(r, g, b);
+constexpr std::uint8_t blue(Pixel color)
+{
+    return static_cast<std::uint8_t>(color & 0xff);
+}
+
+constexpr std::uint8_t alpha(Pixel color)
+{
+    return static_cast<std::uint8_t>((color >> 24) & 0xff);
 }
 }

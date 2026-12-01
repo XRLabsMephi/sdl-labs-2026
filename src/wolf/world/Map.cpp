@@ -1,10 +1,11 @@
-#include "wolf/world/Map.hpp"
+#include <wolf/world/Map.hpp>
 
 #include <fstream>
+#include <string>
 
 namespace wolf
 {
-bool Map::loadFromFile(const std::string& path)
+bool Map::load(const std::string& path)
 {
     std::ifstream file(path);
 
@@ -13,9 +14,9 @@ bool Map::loadFromFile(const std::string& path)
         return false;
     }
 
-    cells_.clear();
-
+    std::vector<std::vector<int>> cells;
     std::string line;
+    int expectedWidth = -1;
 
     while (std::getline(file, line))
     {
@@ -24,33 +25,43 @@ bool Map::loadFromFile(const std::string& path)
             line.pop_back();
         }
 
-        if (!line.empty())
+        if (line.empty())
         {
-            cells_.push_back(line);
+            continue;
         }
-    }
 
-    if (cells_.empty())
-    {
-        return false;
-    }
+        std::vector<int> row;
+        row.reserve(line.size());
 
-    const std::size_t expectedWidth = cells_.front().size();
-
-    if (expectedWidth == 0)
-    {
-        return false;
-    }
-
-    for (const std::string& row : cells_)
-    {
-        if (row.size() != expectedWidth)
+        for (char c : line)
         {
-            cells_.clear();
+            if (c < '0' || c > '9')
+            {
+                return false;
+            }
+
+            row.push_back(c - '0');
+        }
+
+        if (expectedWidth < 0)
+        {
+            expectedWidth = static_cast<int>(row.size());
+        }
+
+        if (static_cast<int>(row.size()) != expectedWidth)
+        {
             return false;
         }
+
+        cells.push_back(std::move(row));
     }
 
+    if (cells.empty() || expectedWidth <= 0)
+    {
+        return false;
+    }
+
+    cells_ = std::move(cells);
     return true;
 }
 
@@ -64,21 +75,19 @@ int Map::height() const
     return static_cast<int>(cells_.size());
 }
 
+bool Map::inside(int x, int y) const
+{
+    return x >= 0 && y >= 0 && x < width() && y < height();
+}
+
 int Map::cell(int x, int y) const
 {
-    if (x < 0 || y < 0 || x >= width() || y >= height())
+    if (!inside(x, y))
     {
         return 1;
     }
 
-    const char value = cells_[y][x];
-
-    if (value < '0' || value > '9')
-    {
-        return 1;
-    }
-
-    return value - '0';
+    return cells_[y][x];
 }
 
 bool Map::isWall(int x, int y) const

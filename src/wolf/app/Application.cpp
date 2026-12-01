@@ -1,15 +1,29 @@
-#include "wolf/app/Application.hpp"
+#include <wolf/app/Application.hpp>
+
+#include <wolf/input/InputState.hpp>
+#include <wolf/input/PlayerController.hpp>
+#include <wolf/render/SdlPresenter.hpp>
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
-#include <cmath>
-#include <iomanip>
 #include <iostream>
-#include <sstream>
 
 namespace wolf
 {
+Application::Application() = default;
+
+Application::~Application()
+{
+    shutdown();
+}
+
+std::string Application::resourcePath(const std::string& relative) const
+{
+    const char* basePath = SDL_GetBasePath();
+    return basePath ? std::string(basePath) + relative : relative;
+}
+
 bool Application::initialize()
 {
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -18,33 +32,54 @@ bool Application::initialize()
         return false;
     }
 
-    if (!SDL_CreateWindowAndRenderer("Raycaster - Lab 1", SCREEN_W, SCREEN_H, 0, &window_, &renderer_))
+    if (!SDL_CreateWindowAndRenderer("Wolf Raycaster - Lab 02", SCREEN_W, SCREEN_H, 0, &window_, &renderer_))
     {
         std::cerr << "SDL error: " << SDL_GetError() << '\n';
-        SDL_Quit();
         return false;
     }
 
-    if (!map_.loadFromFile("assets/wolf/maps/map01.txt"))
-    {
-        std::cerr << "Map load error: assets/wolf/maps/map01.txt\n";
-        shutdown();
-        return false;
-    }
+    presenter_ = std::make_unique<SdlPresenter>(renderer_, SCREEN_W, SCREEN_H);
+    playerController_ = std::make_unique<PlayerController>();
 
-    if (!presenter_.initialize(renderer_, SCREEN_W, SCREEN_H))
+    if (!presenter_->valid())
     {
         std::cerr << "SDL texture error: " << SDL_GetError() << '\n';
-        shutdown();
         return false;
     }
+
+    if (!map_.load(resourcePath("assets/wolf/maps/map02.txt")))
+    {
+        std::cerr << "Cannot load map\n";
+        return false;
+    }
+
+    if (!textures_.load(1, resourcePath("assets/wolf/textures/wall01.bmp")) ||
+        !textures_.load(2, resourcePath("assets/wolf/textures/wall02.bmp")) ||
+        !textures_.load(3, resourcePath("assets/wolf/textures/wall03.bmp")) ||
+        !textures_.load(101, resourcePath("assets/wolf/sprites/barrel.bmp")) ||
+        !textures_.load(102, resourcePath("assets/wolf/sprites/lamp.bmp")) ||
+        !textures_.load(103, resourcePath("assets/wolf/sprites/medkit.bmp")))
+    {
+        std::cerr << "Cannot load textures: " << SDL_GetError() << '\n';
+        return false;
+    }
+
+    sprites_ = {
+        {{5.5, 6.8}, 101, 0.80},
+        {{7.5, 5.5}, 102, 0.95},
+        {{10.5, 6.0}, 103, 0.75},
+        {{10.5, 7.5}, 101, 0.85},
+        {{11.5, 8.5}, 102, 0.85},
+        {{5.5, 8.5}, 103, 0.70}
+    };
 
     return true;
 }
 
 void Application::shutdown()
 {
-    presenter_.shutdown();
+    playerController_.reset();
+    presenter_.reset();
 
     if (renderer_)
     {
@@ -61,23 +96,20 @@ void Application::shutdown()
     SDL_Quit();
 }
 
-InputState Application::readInput(bool& running)
+InputState Application::readInput() const
 {
     InputState input;
-
     SDL_Event event;
 
     while (SDL_PollEvent(&event))
     {
         if (event.type == SDL_EVENT_QUIT)
         {
-            running = false;
             input.quit = true;
         }
 
         if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)
         {
-            running = false;
             input.quit = true;
         }
     }
@@ -94,24 +126,6 @@ InputState Application::readInput(bool& running)
     return input;
 }
 
-void Application::updateTitle()
-{
-    const double angle = std::atan2(player_.direction.y, player_.direction.x);
-
-    std::ostringstream title;
-
-    title << std::fixed
-          << std::setprecision(2)
-          << "Raycaster - Lab 1"
-          << " | Pos=(" << player_.position.x << "," << player_.position.y << ")"
-          << " | Angle=" << angle
-          << " | W/S move"
-          << " | A/D rotate"
-          << " | Q/E strafe";
-
-    SDL_SetWindowTitle(window_, title.str().c_str());
-}
-
 int Application::run()
 {
     if (!initialize())
@@ -119,38 +133,33 @@ int Application::run()
         return 1;
     }
 
-    bool running = true;
     Uint64 previousTicks = SDL_GetTicks();
+    bool running = true;
 
     while (running)
     {
+        const InputState input = readInput();
+
+        if (input.quit)
+        {
+            running = false;
+            continue;
+        }
+
         const Uint64 currentTicks = SDL_GetTicks();
         double deltaTime = static_cast<double>(currentTicks - previousTicks) / 1000.0;
         previousTicks = currentTicks;
 
         deltaTime = std::min(deltaTime, 0.05);
 
-        const InputState input = readInput(running);
+        playerController_->update(player_, map_, input, deltaTime);
+        raycaster_.render(map_, player_, textures_, fog_, frameBuffer_);
+        spriteRenderer_.render(sprites_, player_, textures_, fog_, raycaster_.depthBuffer(), frameBuffer_);
+        presenter_->present(frameBuffer_);
 
-        if (!running || input.quit)
-        {
-            break;
-        }
-
-        controller_.update(player_, map_, input, deltaTime);
-        raycaster_.render(map_, player_, frameBuffer_);
-
-        if (!presenter_.present(renderer_, frameBuffer_))
-        {
-            std::cerr << "SDL present error: " << SDL_GetError() << '\n';
-            running = false;
-        }
-
-        updateTitle();
         SDL_Delay(1);
     }
 
-    shutdown();
     return 0;
 }
 }

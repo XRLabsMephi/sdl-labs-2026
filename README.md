@@ -1,17 +1,56 @@
-# Wolf Raycaster - Lab 1
+# Wolf Raycaster — ЛР-2
 
-Build:
+Развитие ЛР-1: программный DDA-raycaster, текстуры стен, billboard-спрайты,
+буфер глубины, прозрачность и туман. SDL3 выводит готовый CPU-буфер.
 
-```bash
-cmake -S . -B build
-cmake --build build
+## Сборка и запуск на этом Mac
+
+```sh
+cmake --preset "Clang 17.0.0 arm64-apple-darwin25.2.0"
+cmake --build "out/build/Clang 17.0.0 arm64-apple-darwin25.2.0" --target wolf_lab02 --parallel 4
+"./out/build/Clang 17.0.0 arm64-apple-darwin25.2.0/bin/wolf_lab02"
 ```
 
-Run from the build directory so the copied assets folder is available.
+Переносимая сборка без локального preset:
 
-Controls:
+```sh
+cmake -S . -B build
+cmake --build build --target wolf_lab02 --parallel 4
+./build/bin/wolf_lab02
+```
 
-- W/S or Up/Down: forward/backward
-- A/D or Left/Right: rotate
-- Q/E: strafe
-- Esc: exit
+CMake получает SDL3 release-3.2.0 через FetchContent; при первой сборке нужен
+доступ к GitHub. Ресурсы копируются в `bin/assets`; приложение ищет их рядом
+с исполняемым файлом, независимо от текущей директории.
+
+## Управление
+
+- W/S или стрелки вверх/вниз — вперёд/назад.
+- A/D или стрелки влево/вправо — поворот.
+- Q/E — движение вбок.
+- Escape — выход.
+
+## Что показать на защите
+
+1. Разные текстуры стен, корректную перспективу и столкновения.
+2. Несколько предметов на разных расстояниях.
+3. Предмет перед стеной, частично скрытый за её краем и полностью скрытый.
+4. Прозрачный фон предметов и взаимное перекрытие ближнего/дальнего предмета.
+5. Туман: от 4 до 12 единиц глубины стены и предметы постепенно принимают цвет тумана.
+
+## Модули
+
+`Application` связывает сцену, ввод и рендер. `Map` хранит клетки;
+`PlayerController` отвечает за движение и столкновения. `Raycaster` выполняет
+DDA, вычисляет глубину и координату текстуры, заполняет буфер глубины.
+`TextureStore` загружает BMP во внутренние пиксели. `SpriteRenderer` рисует
+предметы от дальних к ближним с проверкой глубины стены. `Fog` смешивает цвет
+с цветом тумана. `FrameBuffer` хранит изображение, `SdlPresenter` выводит его.
+
+## Состояние сдачи
+
+Код ЛР-1 сохранён в ветке `sambistochki_wolf_lab01`. ЛР-2 подготовлена в
+`sambistochki_wolf_lab02`. Перед сдачей нужно оформить предусмотренное методичкой
+слияние ЛР-1 в `sambistochki_wolf`, закоммитить ЛР-2 и отправить нужные ветки.
+После слияния ЛР-1 обновите эту ветку из `origin/sambistochki_wolf`,
+повторите сборку и откройте PR из `sambistochki_wolf_lab02` в `sambistochki_wolf`.

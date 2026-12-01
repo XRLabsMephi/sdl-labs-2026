@@ -1,20 +1,26 @@
 #pragma once
 
-#include "wolf/render/FrameBuffer.hpp"
-
 struct SDL_Renderer;
 struct SDL_Texture;
 
 namespace wolf
 {
+class FrameBuffer;
+
 class SdlPresenter
 {
 public:
-    bool initialize(SDL_Renderer* renderer, int width, int height);
-    bool present(SDL_Renderer* renderer, const FrameBuffer& frameBuffer);
-    void shutdown();
+    SdlPresenter(SDL_Renderer* renderer, int width, int height);
+    ~SdlPresenter();
+
+    SdlPresenter(const SdlPresenter&) = delete;
+    SdlPresenter& operator=(const SdlPresenter&) = delete;
+
+    bool valid() const;
+    void present(const FrameBuffer& frameBuffer);
 
 private:
+    SDL_Renderer* renderer_ = nullptr;
     SDL_Texture* texture_ = nullptr;
 };
 }

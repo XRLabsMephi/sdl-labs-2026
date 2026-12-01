@@ -1,27 +1,45 @@
-#include "wolf/raycast/Raycaster.hpp"
+#include <wolf/raycast/Raycaster.hpp>
+
+#include <wolf/effects/Fog.hpp>
+#include <wolf/render/FrameBuffer.hpp>
+#include <wolf/texture/TextureStore.hpp>
+#include <wolf/world/Map.hpp>
+#include <wolf/world/Player.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace wolf
 {
+namespace
+{
+Pixel shade(Pixel color, double factor)
+{
+    const auto scale = [factor](std::uint8_t value)
+    {
+        return static_cast<std::uint8_t>(std::clamp(static_cast<int>(value * factor), 0, 255));
+    };
+
+    return rgba(scale(red(color)), scale(green(color)), scale(blue(color)), alpha(color));
+}
+}
+
 RayHit Raycaster::castRay(const Map& map, const Player& player, int screenX, int screenWidth) const
 {
-    RayHit hit;
+    RayHit result;
 
-    const double cameraX = 2.0 * ((screenX + 0.5) / static_cast<double>(screenWidth)) - 1.0;
+    const double cameraX = 2.0 * screenX / static_cast<double>(screenWidth) - 1.0;
     const Vec2 rayDir = player.direction + player.cameraPlane * cameraX;
 
-    int mapX = static_cast<int>(std::floor(player.position.x)), mapY = static_cast<int>(std::floor(player.position.y));
+    int mapX = static_cast<int>(std::floor(player.position.x));
+    int mapY = static_cast<int>(std::floor(player.position.y));
 
-    const double safeRayDirX = std::abs(rayDir.x) < 1e-9 ? (rayDir.x < 0.0 ? -1e-9 : 1e-9) : rayDir.x;
-    const double safeRayDirY = std::abs(rayDir.y) < 1e-9 ? (rayDir.y < 0.0 ? -1e-9 : 1e-9) : rayDir.y;
+    const double deltaDistX = std::abs(rayDir.x) < 1e-12 ? std::numeric_limits<double>::infinity() : std::abs(1.0 / rayDir.x);
+    const double deltaDistY = std::abs(rayDir.y) < 1e-12 ? std::numeric_limits<double>::infinity() : std::abs(1.0 / rayDir.y);
 
-    const double deltaDistX = std::abs(1.0 / safeRayDirX);
-    const double deltaDistY = std::abs(1.0 / safeRayDirY);
-
-    int stepX, stepY;
-    double sideDistX, sideDistY;
+    int stepX = 0, stepY = 0;
+    double sideDistX = 0.0, sideDistY = 0.0;
 
     if (rayDir.x < 0.0)
     {
@@ -62,97 +80,105 @@ RayHit Raycaster::castRay(const Map& map, const Player& player, int screenX, int
             side = 1;
         }
 
-        if (map.isWall(mapX, mapY))
+        const int wallId = map.cell(mapX, mapY);
+
+        if (wallId != 0)
         {
-            hit.hit = true;
+            result.hit = true;
+            result.mapX = mapX;
+            result.mapY = mapY;
+            result.wallId = wallId;
+            result.side = side;
             break;
         }
     }
 
-    if (!hit.hit)
+    if (!result.hit)
     {
-        hit.depth = 1000.0;
-        return hit;
+        return result;
     }
 
     if (side == 0)
     {
-        hit.depth = (mapX - player.position.x + (1 - stepX) / 2.0) / safeRayDirX;
+        result.depth = (mapX - player.position.x + (1 - stepX) / 2.0) / rayDir.x;
     }
     else
     {
-        hit.depth = (mapY - player.position.y + (1 - stepY) / 2.0) / safeRayDirY;
+        result.depth = (mapY - player.position.y + (1 - stepY) / 2.0) / rayDir.y;
     }
 
-    hit.depth = std::max(0.0001, hit.depth);
-    hit.position = player.position + rayDir * hit.depth;
-    hit.mapX = mapX;
-    hit.mapY = mapY;
-    hit.wallId = map.cell(mapX, mapY);
-    hit.side = side;
+    result.depth = std::max(result.depth, 0.0001);
 
-    return hit;
+    const double wallPosition = side == 0 ? player.position.y + result.depth * rayDir.y : player.position.x + result.depth * rayDir.x;
+    result.wallU = wallPosition - std::floor(wallPosition);
+
+    if (side == 0 && rayDir.x > 0.0)
+    {
+        result.wallU = 1.0 - result.wallU;
+    }
+
+    if (side == 1 && rayDir.y < 0.0)
+    {
+        result.wallU = 1.0 - result.wallU;
+    }
+
+    return result;
 }
 
-Color Raycaster::wallColor(int wallId, int side) const
+void Raycaster::render(const Map& map, const Player& player, const TextureStore& textures, const Fog& fog, FrameBuffer& frameBuffer)
 {
-    Color color = makeColor(71, 85, 105);
+    const int width = frameBuffer.width();
+    const int height = frameBuffer.height();
 
-    if (wallId == 2)
+    const Pixel ceiling = rgba(104, 135, 158);
+    const Pixel floor = rgba(76, 70, 64);
+
+    for (int y = 0; y < height; ++y)
     {
-        color = makeColor(194, 120, 64);
-    }
-    else if (wallId == 3)
-    {
-        color = makeColor(46, 125, 92);
-    }
+        const Pixel color = y < height / 2 ? ceiling : floor;
 
-    if (side == 1)
-    {
-        color = shadeColor(color, 0.72);
-    }
-
-    return color;
-}
-
-void Raycaster::render(const Map& map, const Player& player, FrameBuffer& frameBuffer)
-{
-    const Color ceilingColor = makeColor(186, 230, 253);
-    const Color floorColor = makeColor(148, 163, 184);
-
-    const int screenWidth = frameBuffer.width(), screenHeight = frameBuffer.height();
-
-    frameBuffer.clear(ceilingColor);
-
-    for (int y = screenHeight / 2; y < screenHeight; ++y)
-    {
-        for (int x = 0; x < screenWidth; ++x)
+        for (int x = 0; x < width; ++x)
         {
-            frameBuffer.setPixel(x, y, floorColor);
+            frameBuffer.setPixel(x, y, color);
         }
     }
 
-    depthBuffer_.assign(screenWidth, 1000.0);
+    depthBuffer_.assign(width, std::numeric_limits<double>::infinity());
 
-    const double planeLength = std::sqrt(player.cameraPlane.x * player.cameraPlane.x + player.cameraPlane.y * player.cameraPlane.y);
-    const double projectionDistance = (screenWidth / 2.0) / planeLength;
-
-    for (int x = 0; x < screenWidth; ++x)
+    for (int x = 0; x < width; ++x)
     {
-        const RayHit hit = castRay(map, player, x, screenWidth);
-
-        depthBuffer_[x] = hit.depth;
+        const RayHit hit = castRay(map, player, x, width);
 
         if (!hit.hit)
         {
             continue;
         }
 
-        const int wallHeight = static_cast<int>(projectionDistance / hit.depth);
-        const int drawStart = screenHeight / 2 - wallHeight / 2;
-        const int drawEnd = screenHeight / 2 + wallHeight / 2;
+        depthBuffer_[x] = hit.depth;
 
-        frameBuffer.fillColumn(x, drawStart, drawEnd, wallColor(hit.wallId, hit.side));
+        const Texture& texture = textures.get(hit.wallId);
+        const double wallHeight = height / hit.depth;
+        const double rawStart = height / 2.0 - wallHeight / 2.0;
+        const double rawEnd = height / 2.0 + wallHeight / 2.0;
+
+        const int drawStart = std::max(0, static_cast<int>(std::floor(rawStart)));
+        const int drawEnd = std::min(height - 1, static_cast<int>(std::ceil(rawEnd)));
+        const int textureX = std::clamp(static_cast<int>(hit.wallU * texture.width), 0, texture.width - 1);
+
+        for (int y = drawStart; y <= drawEnd; ++y)
+        {
+            const double textureV = (y + 0.5 - rawStart) / wallHeight;
+            const int textureY = std::clamp(static_cast<int>(textureV * texture.height), 0, texture.height - 1);
+
+            Pixel color = texture.sample(textureX, textureY);
+
+            if (hit.side == 1)
+            {
+                color = shade(color, 0.72);
+            }
+
+            frameBuffer.setPixel(x, y, fog.apply(color, hit.depth));
+        }
     }
 }
 

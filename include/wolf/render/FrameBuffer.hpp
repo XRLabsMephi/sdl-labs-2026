@@ -1,6 +1,6 @@
 #pragma once
 
-#include "wolf/core/Color.hpp"
+#include <wolf/core/Color.hpp>
 
 #include <vector>
 
@@ -13,14 +13,15 @@ public:
 
     int width() const;
     int height() const;
-    const std::vector<Color>& pixels() const;
 
-    void clear(Color color);
-    void setPixel(int x, int y, Color color);
-    void fillColumn(int x, int y0, int y1, Color color);
+    void clear(Pixel color);
+    void setPixel(int x, int y, Pixel color);
+
+    Pixel* data();
+    const Pixel* data() const;
 
 private:
     int width_ = 0, height_ = 0;
-    std::vector<Color> pixels_;
+    std::vector<Pixel> pixels_;
 };
 }

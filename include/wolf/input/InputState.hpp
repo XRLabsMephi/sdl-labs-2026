@@ -4,12 +4,9 @@ namespace wolf
 {
 struct InputState
 {
-    bool forward = false;
-    bool backward = false;
-    bool strafeLeft = false;
-    bool strafeRight = false;
-    bool turnLeft = false;
-    bool turnRight = false;
+    bool forward = false, backward = false;
+    bool strafeLeft = false, strafeRight = false;
+    bool turnLeft = false, turnRight = false;
     bool quit = false;
 };
 }

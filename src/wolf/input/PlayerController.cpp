@@ -1,4 +1,4 @@
-#include "wolf/input/PlayerController.hpp"
+#include <wolf/input/PlayerController.hpp>
 
 #include <cmath>
 
@@ -8,96 +8,66 @@ bool PlayerController::canStand(const Map& map, double x, double y) const
 {
     constexpr double radius = 0.20;
 
-    if (map.isWall(static_cast<int>(std::floor(x - radius)), static_cast<int>(std::floor(y - radius))))
+    return !map.isWall(static_cast<int>(std::floor(x - radius)), static_cast<int>(std::floor(y - radius))) &&
+           !map.isWall(static_cast<int>(std::floor(x + radius)), static_cast<int>(std::floor(y - radius))) &&
+           !map.isWall(static_cast<int>(std::floor(x - radius)), static_cast<int>(std::floor(y + radius))) &&
+           !map.isWall(static_cast<int>(std::floor(x + radius)), static_cast<int>(std::floor(y + radius)));
+}
+
+void PlayerController::move(Player& player, const Map& map, const Vec2& movement) const
+{
+    const double nextX = player.position.x + movement.x;
+    const double nextY = player.position.y + movement.y;
+
+    if (canStand(map, nextX, player.position.y))
     {
-        return false;
+        player.position.x = nextX;
     }
 
-    if (map.isWall(static_cast<int>(std::floor(x + radius)), static_cast<int>(std::floor(y - radius))))
+    if (canStand(map, player.position.x, nextY))
     {
-        return false;
+        player.position.y = nextY;
     }
-
-    if (map.isWall(static_cast<int>(std::floor(x - radius)), static_cast<int>(std::floor(y + radius))))
-    {
-        return false;
-    }
-
-    if (map.isWall(static_cast<int>(std::floor(x + radius)), static_cast<int>(std::floor(y + radius))))
-    {
-        return false;
-    }
-
-    return true;
 }
 
 void PlayerController::rotate(Player& player, double angle) const
 {
-    const double c = std::cos(angle), s = std::sin(angle);
+    const double cosine = std::cos(angle), sine = std::sin(angle);
 
-    const double oldDirX = player.direction.x;
-    player.direction.x = player.direction.x * c - player.direction.y * s;
-    player.direction.y = oldDirX * s + player.direction.y * c;
+    const double oldDirectionX = player.direction.x;
+    player.direction.x = player.direction.x * cosine - player.direction.y * sine;
+    player.direction.y = oldDirectionX * sine + player.direction.y * cosine;
 
     const double oldPlaneX = player.cameraPlane.x;
-    player.cameraPlane.x = player.cameraPlane.x * c - player.cameraPlane.y * s;
-    player.cameraPlane.y = oldPlaneX * s + player.cameraPlane.y * c;
+    player.cameraPlane.x = player.cameraPlane.x * cosine - player.cameraPlane.y * sine;
+    player.cameraPlane.y = oldPlaneX * sine + player.cameraPlane.y * cosine;
 }
 
 void PlayerController::update(Player& player, const Map& map, const InputState& input, double deltaTime) const
 {
-    constexpr double moveSpeed = 2.5;
+    constexpr double moveSpeed = 2.8;
     constexpr double rotationSpeed = 1.8;
 
-    double forward = 0.0, strafe = 0.0;
-
-    if (input.forward)
-    {
-        forward += moveSpeed * deltaTime;
-    }
-
-    if (input.backward)
-    {
-        forward -= moveSpeed * deltaTime;
-    }
-
-    if (input.strafeLeft)
-    {
-        strafe -= moveSpeed * deltaTime;
-    }
-
-    if (input.strafeRight)
-    {
-        strafe += moveSpeed * deltaTime;
-    }
-
+    const double moveAmount = moveSpeed * deltaTime;
+    const double rotationAmount = rotationSpeed * deltaTime;
+    const Vec2 right{-player.direction.y, player.direction.x};
+    double forward = static_cast<int>(input.forward) - static_cast<int>(input.backward);
+    double strafe = static_cast<int>(input.strafeRight) - static_cast<int>(input.strafeLeft);
     if (forward != 0.0 && strafe != 0.0)
     {
-        forward *= 0.70710678118;
-        strafe *= 0.70710678118;
+        forward /= std::sqrt(2.0);
+        strafe /= std::sqrt(2.0);
     }
+    move(player, map, (player.direction * forward + right * strafe) * moveAmount);
 
     if (input.turnLeft)
     {
-        rotate(player, -rotationSpeed * deltaTime);
+        rotate(player, -rotationAmount);
     }
 
     if (input.turnRight)
     {
-        rotate(player, rotationSpeed * deltaTime);
-    }
-
-    const Vec2 right{-player.direction.y, player.direction.x};
-    const Vec2 movement = player.direction * forward + right * strafe;
-
-    if (canStand(map, player.position.x + movement.x, player.position.y))
-    {
-        player.position.x += movement.x;
-    }
-
-    if (canStand(map, player.position.x, player.position.y + movement.y))
-    {
-        player.position.y += movement.y;
+        rotate(player, rotationAmount);
     }
 }
 }

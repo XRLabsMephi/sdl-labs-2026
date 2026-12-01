@@ -1,4 +1,4 @@
-#include "wolf/app/Application.hpp"
+#include <wolf/app/Application.hpp>
 
 int main()
 {
