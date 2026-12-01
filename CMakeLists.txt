@@ -51,10 +51,6 @@ target_include_directories(wolf_lab02 PRIVATE
         include/wolf
 )
 
-target_compile_definitions(wolf_lab02 PRIVATE
-        ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets"
-)
-
 add_custom_command(TARGET wolf_lab02 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/assets"

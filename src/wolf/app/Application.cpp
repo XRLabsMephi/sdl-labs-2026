@@ -38,6 +38,12 @@ bool Application::initialize()
         return false;
     }
 
+    if (!SDL_GetBasePath())
+    {
+        std::cerr << "SDL base path error: " << SDL_GetError() << '\n';
+        return false;
+    }
+
     presenter_ = std::make_unique<SdlPresenter>(renderer_, SCREEN_W, SCREEN_H);
     playerController_ = std::make_unique<PlayerController>();
 
