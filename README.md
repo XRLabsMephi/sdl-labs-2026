@@ -7,7 +7,14 @@ cmake -S . -B build
 cmake --build build
 ```
 
-Run from the build directory so the copied assets folder is available.
+Run the executable:
+
+```bash
+./build/bin/wolf_lab01
+```
+
+Assets are copied next to the executable and loaded relative to it, so the
+application can be launched from any working directory.
 
 Controls:
 

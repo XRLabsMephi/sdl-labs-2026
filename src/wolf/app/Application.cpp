@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <string>
 
 namespace wolf
 {
@@ -25,9 +26,17 @@ bool Application::initialize()
         return false;
     }
 
-    if (!map_.loadFromFile("assets/wolf/maps/map01.txt"))
+    const char* basePath = SDL_GetBasePath();
+    if (!basePath)
     {
-        std::cerr << "Map load error: assets/wolf/maps/map01.txt\n";
+        std::cerr << "SDL base path error: " << SDL_GetError() << '\n';
+        shutdown();
+        return false;
+    }
+    const std::string mapPath = std::string(basePath) + "assets/wolf/maps/map01.txt";
+    if (!map_.loadFromFile(mapPath))
+    {
+        std::cerr << "Map load error: " << mapPath << '\n';
         shutdown();
         return false;
     }
