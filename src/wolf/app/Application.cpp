@@ -1,4 +1,6 @@
 #include "wolf/app/Application.hpp"
+#include "wolf/render/Fog.hpp"
+#include "wolf/world/SceneSetup.hpp"
 
 #include <SDL3/SDL.h>
 #include <exception>
@@ -72,13 +74,17 @@ namespace wolf {
     }
 
     int Application::run_loop() {
-        Map map = Map::load("assets/wolf/maps/map01.txt");
+        Map map = Map::load("assets/wolf/maps/map02.txt");
         Player player;
         PlayerController controller;
 
         if (!controller.can_move(map, player.position)) {
             throw std::runtime_error("Invalid player spawn position");
         }
+
+        TextureStore textures;
+        load_scene_textures(textures);
+        Fog fog;
 
         FrameBuffer frame(width_, height_);
         Raycaster raycaster;
@@ -178,7 +184,7 @@ namespace wolf {
             );
 
             // Стены поверх фона.
-            raycaster.render(frame, map, player);
+            raycaster.render(frame, map, player, textures, fog);
             if (mouseLookEnabled) {
                 int cx = width_ / 2;
                 int cy = height_ / 2;

@@ -14,10 +14,7 @@ namespace wolf {
                     std::to_string(id) + ".bmp"
             );
         }
-
-        textures.load(101, "assets/wolf/sprites/barrel.bmp");
-        textures.load(102, "assets/wolf/sprites/lamp.bmp");
-        textures.load(103, "assets/wolf/sprites/medkit.bmp");
+        textures.load(10, "assets/wolf/textures/floor.bmp");
     }
 
     std::vector<Sprite> create_scene_sprites(const Map& map) {
