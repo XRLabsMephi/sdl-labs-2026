@@ -152,8 +152,7 @@ namespace wolf {
             SDL_GetRelativeMouseState(&dx, nullptr);
 
             // Ignore stale motion on the frame that changes capture mode.
-            double angle = mouseLookEnabled && !mouseLookChanged
-                    ? dx * 0.002 : 0.0;
+            double angle = !game.has_won() && mouseLookEnabled && !mouseLookChanged ? dx * 0.002 : 0.0;
             double c = std::cos(angle), s = std::sin(angle);
 
             auto rotate = [c, s](Vec2 v) -> Vec2 {
@@ -184,22 +183,6 @@ namespace wolf {
                         break;
                     }
                 }
-            }
-
-            if (game.get_collected_keys() != previous_count) {
-                last_title_update = 0;
-            }
-
-            int steps = std::max(
-                1,
-                static_cast<int>(std::ceil(dt / 0.01))
-            );
-
-            double step_dt = dt / steps;
-
-            for (int i = 0; i < steps; ++i) {
-                controller.update(player, map, input, step_dt);
-                game.collect_keys(player.position);
             }
 
             if (game.get_collected_keys() != previous_count) {
