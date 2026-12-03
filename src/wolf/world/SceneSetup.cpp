@@ -15,13 +15,14 @@ namespace wolf {
             );
         }
         textures.load(10, "assets/wolf/textures/floor.bmp");
+        textures.load(101, "assets/wolf/sprites/key.bmp");
     }
 
     std::vector<Sprite> create_scene_sprites(const Map& map) {
         std::vector<Sprite> sprites{
-            {{3.5, 1.5}, 101, 1.0},
-            {{2.5, 2.5}, 102, 1.0},
-            {{5.5, 5.5}, 103, 1.0}
+            {{15.5, 10.5}, 101, 0.4},
+            {{40.5, 25.5}, 101, 0.4},
+            {{64.5, 45.5}, 101, 0.4}
         };
 
         for (const Sprite& sprite : sprites) {

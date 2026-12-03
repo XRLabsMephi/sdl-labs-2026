@@ -1,14 +1,16 @@
-#include "wolf/app/Application.hpp"
-#include "wolf/render/Fog.hpp"
-#include "wolf/world/SceneSetup.hpp"
-
 #include <SDL3/SDL.h>
 #include <exception>
 #include <iostream>
 #include <cmath>
 #include <stdexcept>
 #include <string>
+#include <algorithm>
 
+#include "wolf/app/Application.hpp"
+#include "wolf/render/Fog.hpp"
+#include "wolf/world/SceneSetup.hpp"
+#include "wolf/sprite/SpriteRenderer.hpp"
+#include "wolf/world/MazeGame.hpp"
 #include "wolf/input/PlayerController.hpp"
 #include "wolf/input/SdlInput.hpp"
 #include "wolf/raycast/Raycaster.hpp"
@@ -86,6 +88,9 @@ namespace wolf {
         load_scene_textures(textures);
         Fog fog;
 
+        MazeGame game(create_scene_sprites(map));
+        SpriteRenderer sprite_renderer;
+
         FrameBuffer frame(width_, height_);
         Raycaster raycaster;
         SdlPresenter presenter(renderer_, width_, height_);
@@ -135,26 +140,27 @@ namespace wolf {
             // Restart the run at the original spawn and reset the timer.
             if (input.restartRun) {
                 player = Player{};
+                game.reset();
                 run_start_time = current_time;
                 last_title_update = 0;
             }
 
             // Display elapsed time without adding text rendering dependencies.
-            if (last_title_update == 0 ||
-                current_time - last_title_update >= 200'000'000ULL) {
-                const Uint64 elapsed_seconds =
-                    (current_time - run_start_time) / 1'000'000'000ULL;
-                const std::string title =
-                    "Blobick Raycaster | Run " +
-                    std::to_string(elapsed_seconds / 60) + ":" +
-                    (elapsed_seconds % 60 < 10 ? "0" : "") +
-                    std::to_string(elapsed_seconds % 60) +
-                    " | T: restart";
-                SDL_SetWindowTitle(window_, title.c_str());
-                last_title_update = current_time;
-            }
+            // if (last_title_update == 0 ||
+            //     current_time - last_title_update >= 200'000'000ULL) {
+            //     const Uint64 elapsed_seconds =
+            //         (current_time - run_start_time) / 1'000'000'000ULL;
+            //     const std::string title =
+            //         "Blobick Raycaster | Run " +
+            //         std::to_string(elapsed_seconds / 60) + ":" +
+            //         (elapsed_seconds % 60 < 10 ? "0" : "") +
+            //         std::to_string(elapsed_seconds % 60) +
+            //         " | T: restart";
+            //     SDL_SetWindowTitle(window_, title.c_str());
+            //     last_title_update = current_time;
+            // }
 
-            controller.update(player, map, input, dt);
+            // controller.update(player, map, input, dt);
 
             float dx = 0;
             SDL_GetRelativeMouseState(&dx, nullptr);
@@ -171,6 +177,44 @@ namespace wolf {
             player.direction = rotate(player.direction);
             player.cameraPlane = rotate(player.cameraPlane);
 
+            int previous_count = game.get_collected_keys();
+
+            int steps = std::max(
+                1,
+                static_cast<int>(std::ceil(dt / 0.01))
+            );
+
+            double step_dt = dt / steps;
+
+            for (int i = 0; i < steps; ++i) {
+                controller.update(player, map, input, step_dt);
+                game.collect_keys(player.position);
+            }
+
+            if (game.get_collected_keys() != previous_count) {
+                last_title_update = 0;
+            }
+
+            if (last_title_update == 0 ||
+                current_time - last_title_update >= 200'000'000ULL) {
+                const Uint64 elapsed_seconds =
+                    (current_time - run_start_time) / 1'000'000'000ULL;
+
+                const std::string title =
+                    "Blobick Maze | Keys " +
+                    std::to_string(game.get_collected_keys()) + "/" +
+                    std::to_string(game.get_total_keys()) +
+                    " | Run " +
+                    std::to_string(elapsed_seconds / 60) + ":" +
+                    (elapsed_seconds % 60 < 10 ? "0" : "") +
+                    std::to_string(elapsed_seconds % 60) +
+                    (game.all_keys_collected() ? " | Find the exit" : "") +
+                    " | T: restart";
+
+                SDL_SetWindowTitle(window_, title.c_str());
+                last_title_update = current_time;
+            }
+
             // Потолок.
             frame.clear({90, 130, 180});
 
@@ -185,6 +229,15 @@ namespace wolf {
 
             // Стены поверх фона.
             raycaster.render(frame, map, player, textures, fog);
+            sprite_renderer.render(
+                frame,
+                game.get_keys(),
+                player,
+                textures,
+                raycaster.getDepthBuffer(),
+                fog
+            );
+
             if (mouseLookEnabled) {
                 int cx = width_ / 2;
                 int cy = height_ / 2;
