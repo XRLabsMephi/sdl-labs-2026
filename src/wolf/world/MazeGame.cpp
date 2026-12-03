@@ -39,6 +39,22 @@ namespace wolf {
     void MazeGame::reset() {
         keys_ = initial_keys_;
         collected_keys_ = 0;
+        won_ = false;
+    }
+
+    void MazeGame::check_exit(Vec2 position, Vec2 exit_position) {
+        if (won_ || !all_keys_collected() ||
+            !std::isfinite(position.x) ||
+            !std::isfinite(position.y) ||
+            !std::isfinite(exit_position.x) ||
+            !std::isfinite(exit_position.y)) {
+            return;
+        }
+
+        if (std::floor(position.x) == std::floor(exit_position.x) &&
+            std::floor(position.y) == std::floor(exit_position.y)) {
+            won_ = true;
+            }
     }
 
 }

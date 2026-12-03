@@ -12,4 +12,5 @@ namespace wolf {
 
     std::vector<Sprite> create_scene_sprites(const Map& map);
 
+    Vec2 find_exit_position(const Map& map);
 }

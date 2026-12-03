@@ -45,4 +45,44 @@ namespace wolf {
         return sprites;
     }
 
+    Vec2 find_exit_position(const Map& map) {
+        int door_x = -1;
+        int door_y = -1;
+        int door_count = 0;
+
+        for (int y = 0; y < map.get_height(); ++y) {
+            for (int x = 0; x < map.get_width(); ++x) {
+                if (map.wall_id(x, y) == 5) {
+                    door_x = x;
+                    door_y = y;
+                    ++door_count;
+                }
+            }
+        }
+
+        if (door_count != 1) {
+            throw std::runtime_error("Map must contain exactly one exit door (id 5)");
+        }
+
+        const int dx[] = {-1, 1, 0, 0};
+        const int dy[] = {0, 0, -1, 1};
+        Vec2 exit_position;
+        int free_neighbors = 0;
+
+        for (int i = 0; i < 4; ++i) {
+            int x = door_x + dx[i];
+            int y = door_y + dy[i];
+            if (map.in_bounds(x, y) && !map.is_wall(x, y)) {
+                exit_position = {x + 0.5, y + 0.5};
+                ++free_neighbors;
+            }
+        }
+
+        if (free_neighbors != 1) {
+            throw std::runtime_error("Exit door must have exactly one free neighboring cell");
+        }
+
+        return exit_position;
+    }
+
 }

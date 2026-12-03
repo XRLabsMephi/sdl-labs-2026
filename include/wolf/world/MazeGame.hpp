@@ -30,10 +30,17 @@ namespace wolf {
             return collected_keys_ == get_total_keys();
         }
 
+        void check_exit(Vec2 position, Vec2 exit_position);
+
+        bool has_won() const {
+            return won_;
+        }
+
     private:
         std::vector<Sprite> initial_keys_;
         std::vector<Sprite> keys_;
         int collected_keys_ = 0;
+        bool won_ = false;
     };
 
 }
