@@ -89,6 +89,7 @@ namespace wolf {
         Fog fog;
 
         MazeGame game(create_scene_sprites(map));
+        Vec2 exit_position = find_exit_position(map);
         SpriteRenderer sprite_renderer;
 
         FrameBuffer frame(width_, height_);
@@ -103,6 +104,7 @@ namespace wolf {
 
         Uint64 previous_time = SDL_GetTicksNS();
         Uint64 run_start_time = previous_time;
+        Uint64 finish_time = 0;
         Uint64 last_title_update = 0;
         bool mouseLookEnabled = false;
         while (true) {
@@ -142,25 +144,9 @@ namespace wolf {
                 player = Player{};
                 game.reset();
                 run_start_time = current_time;
+                finish_time = 0;
                 last_title_update = 0;
             }
-
-            // Display elapsed time without adding text rendering dependencies.
-            // if (last_title_update == 0 ||
-            //     current_time - last_title_update >= 200'000'000ULL) {
-            //     const Uint64 elapsed_seconds =
-            //         (current_time - run_start_time) / 1'000'000'000ULL;
-            //     const std::string title =
-            //         "Blobick Raycaster | Run " +
-            //         std::to_string(elapsed_seconds / 60) + ":" +
-            //         (elapsed_seconds % 60 < 10 ? "0" : "") +
-            //         std::to_string(elapsed_seconds % 60) +
-            //         " | T: restart";
-            //     SDL_SetWindowTitle(window_, title.c_str());
-            //     last_title_update = current_time;
-            // }
-
-            // controller.update(player, map, input, dt);
 
             float dx = 0;
             SDL_GetRelativeMouseState(&dx, nullptr);
@@ -178,6 +164,31 @@ namespace wolf {
             player.cameraPlane = rotate(player.cameraPlane);
 
             int previous_count = game.get_collected_keys();
+
+            if (!game.has_won()) {
+                int steps = std::max(
+                    1,
+                    static_cast<int>(std::ceil(dt / 0.01))
+                );
+
+                double step_dt = dt / steps;
+
+                for (int i = 0; i < steps; ++i) {
+                    controller.update(player, map, input, step_dt);
+                    game.collect_keys(player.position);
+                    game.check_exit(player.position, exit_position);
+
+                    if (game.has_won()) {
+                        finish_time = current_time;
+                        last_title_update = 0;
+                        break;
+                    }
+                }
+            }
+
+            if (game.get_collected_keys() != previous_count) {
+                last_title_update = 0;
+            }
 
             int steps = std::max(
                 1,
@@ -197,8 +208,18 @@ namespace wolf {
 
             if (last_title_update == 0 ||
                 current_time - last_title_update >= 200'000'000ULL) {
+                const Uint64 timer_time =
+                    game.has_won() ? finish_time : current_time;
                 const Uint64 elapsed_seconds =
-                    (current_time - run_start_time) / 1'000'000'000ULL;
+                    (timer_time - run_start_time) / 1'000'000'000ULL;
+
+                std::string status;
+
+                if (game.has_won()) {
+                    status = " | Victory!";
+                } else if (game.all_keys_collected()) {
+                    status = " | Find the exit";
+                }
 
                 const std::string title =
                     "Blobick Maze | Keys " +
@@ -208,7 +229,7 @@ namespace wolf {
                     std::to_string(elapsed_seconds / 60) + ":" +
                     (elapsed_seconds % 60 < 10 ? "0" : "") +
                     std::to_string(elapsed_seconds % 60) +
-                    (game.all_keys_collected() ? " | Find the exit" : "") +
+                    status +
                     " | T: restart";
 
                 SDL_SetWindowTitle(window_, title.c_str());
