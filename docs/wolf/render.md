@@ -515,3 +515,25 @@ Each frame:
 
 Mouse rotation is applied before calculating movement
 for that frame.
+
+## Maze gameplay
+
+- The active map is assets/wolf/maps/map02.txt.
+- Wall identifiers 1-4 represent ordinary walls.
+- Wall identifier 5 represents the exit door.
+- The map must contain exactly one exit door.
+- The door must have exactly one orthogonally adjacent empty cell.
+- That empty cell is the finish cell.
+
+Keys use texture identifier 101.
+MazeGame owns the original and remaining key lists.
+A collected key is removed from the remaining list.
+
+The player wins after collecting all keys and entering
+the finish cell. The door remains a solid wall.
+
+Application stops player movement after victory and
+displays the frozen completion time in the window title.
+
+T resets the player, keys, victory state and run timer.
+Escape closes the application.
