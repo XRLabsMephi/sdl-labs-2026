@@ -16,6 +16,7 @@
 #include "wolf/raycast/Raycaster.hpp"
 #include "wolf/render/FrameBuffer.hpp"
 #include "wolf/render/SdlPresenter.hpp"
+#include "wolf/render/GameUi.hpp"
 #include "wolf/world/Map.hpp"
 #include "wolf/world/Player.hpp"
 
@@ -189,12 +190,13 @@ namespace wolf {
                 last_title_update = 0;
             }
 
+            const Uint64 timer_time =
+                game.has_won() ? finish_time : current_time;
+            const Uint64 elapsed_seconds =
+                (timer_time - run_start_time) / 1'000'000'000ULL;
+
             if (last_title_update == 0 ||
                 current_time - last_title_update >= 200'000'000ULL) {
-                const Uint64 timer_time =
-                    game.has_won() ? finish_time : current_time;
-                const Uint64 elapsed_seconds =
-                    (timer_time - run_start_time) / 1'000'000'000ULL;
 
                 std::string status;
 
@@ -233,6 +235,8 @@ namespace wolf {
 
             // Стены поверх фона.
             raycaster.render(frame, map, player, textures, fog);
+
+            // Ключи.
             sprite_renderer.render(
                 frame,
                 game.get_keys(),
@@ -242,13 +246,22 @@ namespace wolf {
                 fog
             );
 
-            if (mouseLookEnabled) {
+            if (mouseLookEnabled && !game.has_won()) {
                 int cx = width_ / 2;
                 int cy = height_ / 2;
 
                 frame.fillRect(cx - 3, cy - 3, 7, 7, {0, 0, 0});
                 frame.fillRect(cx - 2, cy - 2, 5, 5, {255, 255, 255});
             }
+
+            // Интерфейс поверх сцены.
+            draw_game_ui(
+                frame,
+                game.get_collected_keys(),
+                game.get_total_keys(),
+                elapsed_seconds,
+                game.has_won()
+            );
 
             // Вывод полностью готового кадра.
             if (!presenter.present(frame)) {
