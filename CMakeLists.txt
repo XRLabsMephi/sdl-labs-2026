@@ -69,3 +69,28 @@ target_include_directories(graphics_lab PRIVATE
 target_compile_definitions(graphics_lab PRIVATE
         ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets"
 )
+
+# ============================================================
+# SceneData Tests
+# ============================================================
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_executable(SceneDataTests
+            tests/world/SceneDataTests.cpp
+            src/wolf/world/SceneData.cpp
+    )
+
+    target_compile_features(SceneDataTests PRIVATE cxx_std_20)
+
+    target_include_directories(SceneDataTests PRIVATE
+            include
+            include/wolf
+    )
+
+    add_test(
+            NAME SceneDataTests
+            COMMAND SceneDataTests
+    )
+endif()
