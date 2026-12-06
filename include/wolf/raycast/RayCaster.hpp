@@ -4,12 +4,16 @@
 #include "render/FrameBuffer.hpp"
 #include "world/Map.hpp"
 #include "world/Player.hpp"
+#include "texture/Texture.hpp"
+#include "texture/TextureStore.hpp"
+#include <vector>
 
 /*
 Raycaster - тип, пускающий лучи камеры и определяющий свойства стены. Математически отрисовывает картину в FrameBuffer.
 */
 class RayCaster {
     std::vector<double> depth_buffer_; //список глубин
+    const TextureStore& textures_;
 
     public:
         RayCaster() = default;
