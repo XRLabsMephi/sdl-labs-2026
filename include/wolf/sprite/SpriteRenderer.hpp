@@ -3,7 +3,7 @@
 #include "core/Vector2.hpp"
 #include "render/FrameBuffer.hpp"
 #include "world/Player.hpp"
-#include "world/Sprite.hpp"
+#include "sprite/Sprite.hpp"
 #include "texture/TextureStore.hpp"
 
 #include <vector>

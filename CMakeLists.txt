@@ -21,6 +21,10 @@ add_executable(graphics_lab
         src/wolf/raycast/RayCaster.cpp
         include/wolf/render/SDLPresenter.hpp
         src/wolf/render/SDLPresenter.cpp
+        include/wolf/sprite/Sprite.hpp
+        include/wolf/sprite/SpriteRenderer.hpp
+        include/wolf/world/SceneData.hpp
+        src/wolf/world/SceneData.cpp
 )
 
 target_compile_features(graphics_lab PRIVATE cxx_std_20)

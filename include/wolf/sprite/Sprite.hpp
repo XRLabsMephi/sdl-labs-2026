@@ -1,5 +1,5 @@
 #pragma once
-#include "Vector2.hpp"
+#include "core/Vector2.hpp"
 
 struct Sprite {
     Vector2 position;
