@@ -94,3 +94,34 @@ if(BUILD_TESTING)
             COMMAND SceneDataTests
     )
 endif()
+
+# ============================================================
+# TextureStore Tests
+# ============================================================
+
+if(BUILD_TESTING)
+    add_executable(TextureStoreTests
+            tests/texture/TextureStoreTests.cpp
+            src/wolf/texture/TextureStore.cpp
+    )
+
+    target_compile_features(TextureStoreTests PRIVATE cxx_std_20)
+
+    target_include_directories(TextureStoreTests PRIVATE
+            include
+            include/wolf
+    )
+
+    target_link_libraries(TextureStoreTests PRIVATE SDL3::SDL3)
+
+    add_custom_command(TARGET TextureStoreTests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:SDL3::SDL3>
+            $<TARGET_FILE_DIR:TextureStoreTests>
+    )
+
+    add_test(
+            NAME TextureStoreTests
+            COMMAND TextureStoreTests
+    )
+endif()

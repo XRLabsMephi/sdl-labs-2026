@@ -85,16 +85,8 @@ bool TextureStore::load(int textureId, const std::string& path)
     return true;
 }
 
-const Texture* TextureStore::get(int textureId) const
-{
-    auto it = textures.find(textureId);
-
-    if (it == textures.end())
-    {
-        return nullptr;
-    }
-
-    return &it->second;
+const Texture& TextureStore::get_texture(int textureId) const {
+    return textures.at(textureId);
 }
 
 bool TextureStore::contains(int textureId) const

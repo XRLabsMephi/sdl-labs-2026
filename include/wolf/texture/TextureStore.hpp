@@ -11,7 +11,7 @@ class TextureStore
 public:
     bool load(int textureId, const std::string& path);
 
-    [[nodiscard]] const Texture* get(int textureId) const;
+    [[nodiscard]] const Texture& get_texture(int textureId) const;
 
     [[nodiscard]] bool contains(int textureId) const;
 
