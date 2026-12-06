@@ -25,6 +25,8 @@ add_executable(graphics_lab
         include/wolf/sprite/SpriteRenderer.hpp
         include/wolf/world/SceneData.hpp
         src/wolf/world/SceneData.cpp
+        include/wolf/texture/TextureStore.hpp
+        src/wolf/texture/TextureStore.cpp
 )
 
 target_compile_features(graphics_lab PRIVATE cxx_std_20)
