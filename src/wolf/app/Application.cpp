@@ -7,11 +7,27 @@ Application::Application() {
     constexpr size_t width = 800;
     constexpr size_t height = 600;
     try {
-        presenter = std::make_unique<SDLPresenter>("Raycaster 3D", width, height);
+        presenter = std::make_unique<SDLPresenter>(
+                "Raycaster 3D", width, height
+        );
+
         buffer = std::make_unique<FrameBuffer>(width, height);
         PlayerController::resolve_spawn(player, map);
+
+        // --ТЕСТОВЫЙ КОД ДЛЯ ЗАГРУЗКИ - ВСТАВИТЬ РАБОЧИЙ--
+        if (!textureStore.load(
+                10,
+                std::string(ASSETS_DIR) + "/wolf/textures/test.png"
+        )) {
+            throw std::runtime_error("Texture load failed: test.png");
+        }
+
+        sceneData.initialize();
+
     } catch (const std::exception& e) {
-        throw std::runtime_error(std::string("Initialization failed: ") + e.what());
+        throw std::runtime_error(
+                std::string("Initialization failed: ") + e.what()
+        );
     }
 }
 

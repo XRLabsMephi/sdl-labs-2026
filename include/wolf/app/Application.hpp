@@ -9,6 +9,9 @@
 #include "raycast/RayCaster.hpp"
 #include <memory>
 #include <iostream>
+#include "world/SceneData.hpp"
+#include "texture/TextureStore.hpp"
+
 
 class Application {
     PlayerController controller;
@@ -18,6 +21,9 @@ class Application {
     std::unique_ptr<SDLPresenter> presenter;
     std::unique_ptr<FrameBuffer> buffer;
     RayCaster raycaster;
+
+    SceneData sceneData;
+    TextureStore textureStore;
 
 public:
     Application();

@@ -16,6 +16,8 @@ public:
 
     [[nodiscard]] std::size_t size() const;
 
+    void initialize();
+
 private:
     std::vector<Sprite> sprites;
 };
