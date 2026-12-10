@@ -20,10 +20,10 @@ class Application {
 
     std::unique_ptr<SDLPresenter> presenter;
     std::unique_ptr<FrameBuffer> buffer;
-    RayCaster raycaster;
 
     SceneData sceneData;
     TextureStore textureStore;
+    RayCaster raycaster;
 
 public:
     Application();

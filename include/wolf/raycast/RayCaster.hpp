@@ -4,7 +4,7 @@
 #include "render/FrameBuffer.hpp"
 #include "world/Map.hpp"
 #include "world/Player.hpp"
-#include "texture/Texture.hpp"
+#include "effects/Fog.hpp"
 #include "texture/TextureStore.hpp"
 #include <vector>
 
@@ -14,9 +14,10 @@ Raycaster - тип, пускающий лучи камеры и определя
 class RayCaster {
     std::vector<double> depth_buffer_; //список глубин
     const TextureStore& textures_;
+    Fog fog_;
 
     public:
-        RayCaster() = default;
+        explicit RayCaster(const TextureStore& textures) : depth_buffer_(), textures_(textures), fog_() {}
 
         [[nodiscard]] RayHit cast_ray(const Player& player, const Map& map, double cameraX) const; //пуск луча по алгоритму DDA
         void render(const Player& player, const Map& map, FrameBuffer& buffer); //отрисовка

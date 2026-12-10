@@ -1,6 +1,6 @@
 #include "app/Application.hpp"
 
-Application::Application() {
+Application::Application() : raycaster(textureStore) {
     if (!map.load_from_file(std::string(ASSETS_DIR) + "/wolf/world/map.txt")) {
         throw std::runtime_error("Map load failed");
     }
@@ -16,10 +16,10 @@ Application::Application() {
 
         // --ТЕСТОВЫЙ КОД ДЛЯ ЗАГРУЗКИ - ВСТАВИТЬ РАБОЧИЙ--
         if (!textureStore.load(
-                10,
-                std::string(ASSETS_DIR) + "/wolf/textures/test.png"
+                1,
+                std::string(ASSETS_DIR) + "/wolf/textures/test.bmp"
         )) {
-            throw std::runtime_error("Texture load failed: test.png");
+            throw std::runtime_error("Texture load failed: test.bmp");
         }
 
         sceneData.initialize();

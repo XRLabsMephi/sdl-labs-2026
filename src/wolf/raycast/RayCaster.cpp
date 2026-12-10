@@ -1,6 +1,8 @@
 #include "raycast/RayCaster.hpp"
 #include "core/Color.hpp"
 #include "core/Vector2.hpp"
+#include "texture/Texture.hpp"
+#include "effects/Fog.hpp"
 #include <compare>
 #include <algorithm>
 #include <cmath>
@@ -165,6 +167,7 @@ void RayCaster::render(const Player& player, const Map& map, FrameBuffer& buffer
                 color = rgb(0, 90, 110);
             }
 
+            color = fog_.apply(color, depth);
             buffer.set_pixel(x, y, color);
         }
 

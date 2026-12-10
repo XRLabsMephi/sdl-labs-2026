@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.24)
 
+option(ENABLE_ASAN "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+if(ENABLE_ASAN)
+    add_compile_options(-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 project(SoftwareGraphicsLabs LANGUAGES CXX)
 
 add_executable(graphics_lab
@@ -27,6 +34,8 @@ add_executable(graphics_lab
         src/wolf/world/SceneData.cpp
         include/wolf/texture/TextureStore.hpp
         src/wolf/texture/TextureStore.cpp
+        include/wolf/effects/Fog.hpp
+        src/wolf/effects/Fog.cpp
 )
 
 target_compile_features(graphics_lab PRIVATE cxx_std_20)
