@@ -114,11 +114,12 @@ void SpriteRenderer::render(
                     tex.height - 1
                 );
 
-                const Color color = tex.sample(texX, texY);
+                Color color = tex.sample(texX, texY);
                 if (alpha(color) == 0) {
                     continue;
                 }
-
+                color = fog_.apply(color, transformY);
+                buffer.set_pixel(stripe, y, color);
                 buffer.set_pixel(stripe, y, color);
             }
         }
