@@ -36,6 +36,8 @@ add_executable(graphics_lab
         src/wolf/texture/TextureStore.cpp
         include/wolf/effects/Fog.hpp
         src/wolf/effects/Fog.cpp
+        include/wolf/sprite/SpriteRenderer.hpp
+        src/wolf/sprite/SpriteRenderer.cpp
 )
 
 target_compile_features(graphics_lab PRIVATE cxx_std_20)

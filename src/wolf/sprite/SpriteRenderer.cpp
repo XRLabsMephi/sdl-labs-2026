@@ -1,4 +1,4 @@
-#include "render/SpriteRenderer.hpp"
+#include "sprite/SpriteRenderer.hpp"
 #include "core/Color.hpp"
 #include "texture/Texture.hpp"
 

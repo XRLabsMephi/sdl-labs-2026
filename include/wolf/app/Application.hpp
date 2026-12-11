@@ -9,6 +9,7 @@
 #include "raycast/RayCaster.hpp"
 #include <memory>
 #include <iostream>
+#include "sprite/SpriteRenderer.hpp"
 #include "world/SceneData.hpp"
 #include "texture/TextureStore.hpp"
 
@@ -24,6 +25,7 @@ class Application {
     SceneData sceneData;
     TextureStore textureStore;
     RayCaster raycaster;
+    SpriteRenderer spriterenderer;
 
 public:
     Application();

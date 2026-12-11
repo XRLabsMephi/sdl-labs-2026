@@ -73,6 +73,9 @@ RayHit RayCaster::cast_ray(const Player& player, const Map& map, double cameraX)
     result.mapX = std::max(0, mapX);
     result.mapY = std::max(0, mapY);
     result.wall_id = map.at(mapX, mapY);
+    if (result.wall_id < 0) {
+        result.wall_id *= -1;
+    }
 
     double wallX; 
     if (side == 0) {

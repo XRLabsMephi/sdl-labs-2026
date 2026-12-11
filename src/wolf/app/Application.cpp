@@ -1,6 +1,6 @@
 #include "app/Application.hpp"
 
-Application::Application() : raycaster(textureStore) {
+Application::Application() : raycaster(textureStore), spriterenderer(textureStore) {
     if (!map.load_from_file(std::string(ASSETS_DIR) + "/wolf/world/map.txt")) {
         throw std::runtime_error("Map load failed");
     }
@@ -20,6 +20,18 @@ Application::Application() : raycaster(textureStore) {
                 std::string(ASSETS_DIR) + "/wolf/textures/test.bmp"
         )) {
             throw std::runtime_error("Texture load failed: test.bmp");
+        }
+        if (!textureStore.load(
+                2,
+                std::string(ASSETS_DIR) + "/wolf/textures/dead_tree-001.bmp"
+        )) {
+            throw std::runtime_error("Texture load failed: dead_tree-001.bmp");
+        }
+        if (!textureStore.load(
+                3,
+                std::string(ASSETS_DIR) + "/wolf/textures/LampStand.bmp"
+        )) {
+            throw std::runtime_error("Texture load failed: LampStand.bmp");
         }
 
         sceneData.initialize();
@@ -55,6 +67,7 @@ void Application::run() {
         controller.update(player, input, map, dt);
         buffer->clear();
         raycaster.render(player, map, *buffer);
+        spriterenderer.render(player, sceneData.getSprites(), raycaster.get_depth(), *buffer);
         presenter->present(*buffer);
         SDL_Delay(1);
     }
