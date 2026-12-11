@@ -30,6 +30,6 @@ void SceneData::initialize() {
     clear();
 
     // --ВСТАВИТЬ РЕАЛЬНЫЕ ДАННЫЕ ДЛЯ СПРАЙТОВ--
-    addSprite(Sprite({3.5, 3.5}, 2));
-    addSprite(Sprite({6.5, 4.5}, 3, 0.8));
+    addSprite(Sprite({3.5, 3.5}, 4));
+    addSprite(Sprite({2.5, 4.5}, 5, 0.8));
 }

@@ -24,7 +24,7 @@ bool Map::load_from_file(const std::string& path) {
     }
 
     constexpr int MIN_CELL_ID = 0;
-    constexpr int MAX_CELL_ID = 1;
+    constexpr int MAX_CELL_ID = 3;
 
     std::string line;
     int line_no = 0;

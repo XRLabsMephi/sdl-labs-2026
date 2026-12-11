@@ -23,12 +23,24 @@ Application::Application() : raycaster(textureStore), spriterenderer(textureStor
         }
         if (!textureStore.load(
                 2,
+                std::string(ASSETS_DIR) + "/wolf/textures/magic_wood.bmp"
+        )) {
+            throw std::runtime_error("Texture load failed: magic_wood.bmp");
+        }
+        if (!textureStore.load(
+                3,
+                std::string(ASSETS_DIR) + "/wolf/textures/light_wood.bmp"
+        )) {
+            throw std::runtime_error("Texture load failed: light_wood.bmp");
+        }
+        if (!textureStore.load(
+                4,
                 std::string(ASSETS_DIR) + "/wolf/textures/dead_tree-001.bmp"
         )) {
             throw std::runtime_error("Texture load failed: dead_tree-001.bmp");
         }
         if (!textureStore.load(
-                3,
+                5,
                 std::string(ASSETS_DIR) + "/wolf/textures/LampStand.bmp"
         )) {
             throw std::runtime_error("Texture load failed: LampStand.bmp");
